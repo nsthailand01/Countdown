@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แมวหิมะนับถอยหลัง 2027</title>
+<meta name="claude:search" content="A Thai snow-themed New Year 2027 countdown page with two cats. Name the cats, pick one, walk it around a snowy field, and set off small fireworks.">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0f1b3d;--panel:#1b2a55;--snow:#f4f8ff;--ice:#a9d4ff;--gold:#ffd166}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--night);color:var(--snow);font-family:Mali,system-ui,sans-serif;padding:16px 12px 24px;line-height:1.5}
+main{max-width:900px;margin:auto;display:grid;gap:12px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--panel);border:2px solid #3b5290;border-radius:14px;padding:8px 14px;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{text-align:center}
+h1{font-size:clamp(1.3rem,5vw,2rem)}
+#lead{color:var(--ice)}
+#clock{display:flex;justify-content:center;gap:8px;margin-top:6px}
+#clock div{background:var(--panel);border-radius:16px;padding:6px 0;width:96px;border-top:5px solid var(--snow)}
+#clock b{display:block;font-size:2.2rem;font-variant-numeric:tabular-nums;line-height:1.2}
+#clock span{font-size:.8rem;color:var(--ice)}
+</style>
+<header>
+  <h1>❄️ นับถอยหลังสู่ปี ค.ศ. 2027 ❄️</h1>
+  <p id="lead">อีกกี่ชั่วโมงจะถึงปีใหม่</p>
+  <div id="clock" role="timer">
+    <div><b id="h">--</b><span>ชั่วโมง</span></div>
+    <div><b id="m">--</b><span>นาที</span></div>
+    <div><b id="s">--</b><span>วินาที</span></div>
+  </div>
+</header>
+
+<style>
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{background:var(--panel);border:2px solid #3b5290;border-radius:16px;padding:8px;display:grid;gap:6px;min-width:0}
+.pick.on{border-color:var(--gold);box-shadow:0 0 14px #ffd16688}
+.pick input{width:100%;min-width:0;background:#0f1b3d;border:1px solid #4a63a8;border-radius:10px;padding:6px 10px}
+.pick button{padding:4px}
+.pick.on button{background:var(--gold);color:#3a2a00;border-color:var(--gold);font-weight:700}
+</style>
+<div class="cats">
+  <div class="pick" id="p0"><label for="n0">ชื่อแมวส้ม</label><input id="n0" maxlength="14" value="ส้มจี๊ด"><button type="button" data-cat="0">เลือกตัวนี้</button></div>
+  <div class="pick" id="p1"><label for="n1">ชื่อแมวเทา</label><input id="n1" maxlength="14" value="หมอก"><button type="button" data-cat="1">เลือกตัวนี้</button></div>
+</div>
+
+<style>
+#stage{position:relative;height:min(62vh,520px);min-height:380px;border-radius:22px;overflow:hidden;background:linear-gradient(#0a1230,#263f7a 55%,#7fa6d9);cursor:pointer;touch-action:manipulation;user-select:none}
+#moon{position:absolute;right:6%;top:5%;width:clamp(68px,14vw,104px);filter:drop-shadow(0 0 22px #fff1b8cc)}
+#load{position:absolute;left:4%;top:6%;width:min(52%,260px);font-weight:700;font-size:clamp(1rem,4vw,1.3rem);text-shadow:0 2px 6px #000}
+#load .bar{height:14px;border:2px solid #fff;border-radius:9px;overflow:hidden;background:#0006}
+#load .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fd4ff,#ffd166)}
+#load small{display:block;font-size:.75rem;font-weight:400}
+#hills{position:absolute;left:0;bottom:38%;width:100%;height:34%}
+#ground{position:absolute;left:0;right:0;bottom:0;height:47%;background:linear-gradient(#dcebff,#fff 60%);border-radius:50% 50% 0 0/18% 18% 0 0}
+.cat{position:absolute;width:88px;margin:-82px 0 0 -44px;background:none;border:0;padding:0;border-radius:12px}
+.cat svg{display:block;width:100%;overflow:visible}
+.cat .tag{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#0f1b3dcc;border-radius:10px;padding:0 8px;font-size:.85rem}
+.cat.on .tag{background:var(--gold);color:#3a2a00;font-weight:700}
+.cat .ring{opacity:0}
+.cat.on .ring{opacity:1}
+.cat .tail{transform-origin:72px 62px;animation:tail 1.8s ease-in-out infinite alternate}
+.cat.walk .body{animation:bob .3s ease-in-out infinite alternate}
+.cat.walk .a{animation:step .3s infinite alternate}
+.cat.walk .b{animation:step .3s .3s infinite alternate}
+@keyframes tail{from{transform:rotate(-10deg)}to{transform:rotate(14deg)}}
+@keyframes bob{to{transform:translateY(-4px)}}
+@keyframes step{to{transform:translateY(-6px)}}
+#pad{position:absolute;width:96px;margin:-70px 0 0 -48px;background:#c93b4b;border-color:#fff;color:#fff;font-size:.8rem;font-weight:700;line-height:1.3;padding:6px 4px}
+#pad i{display:block;font-style:normal;font-size:1.7rem}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1000}
+#banner{position:absolute;top:30%;width:100%;text-align:center;font-size:clamp(1.8rem,8vw,3.5rem);font-weight:700;color:var(--gold);text-shadow:0 3px 12px #000;z-index:1001;pointer-events:none}
+#pond{position:absolute;padding:0;border:6px solid #b9d6f5;border-radius:50%;background:radial-gradient(#2f79b8,#69b7e6 75%,#bfe6fa);transform:translate(-50%,-50%);color:#fff;font-size:.8rem;font-weight:700;text-shadow:0 1px 4px #000;z-index:5}
+#game{position:fixed;z-index:3000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(280px,92%);background:#14224aee;border:3px solid var(--gold);border-radius:20px;padding:10px;text-align:center;display:grid;gap:8px;justify-items:center;cursor:default;-webkit-user-select:none;-webkit-touch-callout:none}
+#game[hidden],#meters[hidden]{display:none}
+#meters{display:flex;gap:10px;height:200px}
+#track{position:relative;width:54px;background:linear-gradient(#69b7e6,#1d4f86);border:2px solid #fff;border-radius:12px;overflow:hidden}
+#zone{position:absolute;left:0;right:0;height:30%;background:#7ee08199;border-block:3px solid #7ee081}
+#fish{position:absolute;left:0;right:0;font-size:1.5rem;line-height:28px;height:28px}
+#prog{width:14px;background:#0006;border-radius:8px;display:flex;align-items:flex-end;overflow:hidden}
+#prog i{display:block;width:100%;background:var(--gold)}
+#act{width:100%;min-height:56px;background:#2f8f6b;border-color:#fff;font-weight:700;font-size:1.1rem;touch-action:none}
+#quit{font-size:.85rem;padding:2px 14px}
+</style>
+<div id="stage" aria-label="ลานหิมะ แตะเพื่อให้แมวเดินไป">
+  <svg id="moon" viewBox="0 0 100 100" role="img" aria-label="พระจันทร์"><circle cx="50" cy="50" r="46" fill="#fff3c4"/><g fill="#f0dc98"><circle cx="30" cy="30" r="10"/><circle cx="70" cy="68" r="13"/><circle cx="68" cy="26" r="6"/><circle cx="28" cy="70" r="5"/></g><path d="M33 50q5-6 10 0M57 50q5-6 10 0M42 62q8 8 16 0" fill="none" stroke="#a8873a" stroke-width="3" stroke-linecap="round"/></svg>
+  <div id="load">Load to 2027<div class="bar"><i id="bar"></i></div><small id="pct"></small></div>
+  <svg id="hills" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30V18L18 5L34 19L55 2L76 20L88 11L100 19V30Z" fill="#b9d2f2"/></svg>
+  <div id="ground"></div>
+  <button type="button" id="pad"><i>🎆</i>จุดพลุ</button>
+  <button type="button" id="pond" aria-label="บ่อน้ำ ตกปลา"><span>🎣 บ่อตกปลา</span></button>
+  <div id="banner" role="status"></div>
+  <div id="game" hidden role="dialog" aria-label="ตกปลา">
+    <p id="msg" role="status"></p>
+    <div id="meters" hidden><div id="track"><div id="zone"></div><div id="fish">🐟</div></div><div id="prog"><i></i></div></div>
+    <button type="button" id="act"></button>
+    <button type="button" id="quit">เลิกตก</button>
+    <small id="bag"></small>
+  </div>
+  <canvas id="fx"></canvas>
+</div>
+
+<style>
+.ctl{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+#dpad{display:grid;grid-template-columns:repeat(3,56px);grid-auto-rows:46px;gap:4px}
+#dpad button{padding:0;font-size:1.2rem;user-select:none;-webkit-user-select:none;touch-action:none}
+#fishbtn,#fire{min-height:52px}
+#fishbtn{background:#2a6f9e;border-color:#fff;font-weight:700;font-size:1.1rem;padding:12px 18px}
+#fire{background:#c93b4b;border-color:#fff;font-weight:700;font-size:1.1rem;padding:14px 22px}
+.hint{font-size:.85rem;color:var(--ice);text-align:center}
+.act{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+@media (max-width:600px){body{padding:8px 8px 12px}main{gap:8px}h1{font-size:1.15rem}#lead,.pick label{display:none}#clock div{width:82px;padding:2px 0}#clock b{font-size:1.5rem}.pick{padding:6px;gap:4px}.ctl{gap:12px;flex-wrap:nowrap}#dpad{grid-template-columns:repeat(3,52px);grid-auto-rows:44px}.act{display:grid;gap:8px}#stage{height:clamp(340px,calc(100svh - 350px),520px);min-height:340px}.hint{font-size:.75rem}}
+@media (min-width:601px) and (pointer:coarse){#dpad{grid-template-columns:repeat(3,68px);grid-auto-rows:56px}}
+@media (orientation:landscape) and (max-height:520px){h1{font-size:1.1rem}#lead,.pick label{display:none}#clock b{font-size:1.4rem}.pick{grid-template-columns:1fr auto}#stage{height:max(300px,82svh);min-height:300px}#meters{height:110px}#game{gap:4px;padding:6px}#act{min-height:46px}}
+</style>
+<div class="ctl">
+  <div id="dpad">
+    <span></span><button type="button" data-d="0,-1" aria-label="ขึ้น">▲</button><span></span>
+    <button type="button" data-d="-1,0" aria-label="ซ้าย">◀</button><button type="button" data-d="0,1" aria-label="ลง">▼</button><button type="button" data-d="1,0" aria-label="ขวา">▶</button>
+  </div>
+  <div class="act"><button type="button" id="fire">🎆 จุดพลุ</button><button type="button" id="fishbtn">🎣 ตกปลา</button></div>
+</div>
+<p class="hint">เลือกแมว แล้วแตะบนหิมะ กดปุ่มลูกศร หรือ W A S D เพื่อเดิน · เดินไปที่จุดพลุหรือกด Space เพื่อจุดพลุ · แตะบ่อน้ำเพื่อตกปลา</p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage'),cv=$('fx'),ctx=cv.getContext('2d'),pad=$('pad');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let saved=window.claude?.hot?.data;
+if(!saved?.names){try{saved=JSON.parse(localStorage.getItem('snowcats'))}catch(e){saved=null}}
+
+function catSVG(main,dark,belly,scarf){return `<svg viewBox="0 0 100 92" aria-hidden="true">
+<ellipse class="ring" cx="50" cy="86" rx="40" ry="8" fill="#ffd166"/>
+<ellipse cx="50" cy="86" rx="28" ry="4" fill="#5b7bb055"/>
+<g class="body">
+<path class="tail" d="M70 66C94 68 92 44 86 34" fill="none" stroke="${main}" stroke-width="10" stroke-linecap="round"/>
+<rect class="a" x="30" y="70" width="11" height="16" rx="5" fill="${dark}"/><rect class="b" x="60" y="70" width="11" height="16" rx="5" fill="${dark}"/>
+<ellipse cx="51" cy="66" rx="26" ry="17" fill="${main}"/>
+<rect class="b" x="39" y="72" width="11" height="14" rx="5" fill="${main}"/><rect class="a" x="51" y="72" width="11" height="14" rx="5" fill="${main}"/>
+<path d="M17 30L18 7L36 18ZM73 30L72 7L54 18Z" fill="${main}"/><path d="M21 22L22 12L31 18ZM69 22L68 12L59 18Z" fill="#ffb3c1"/>
+<ellipse cx="45" cy="35" rx="30" ry="25" fill="${main}"/>
+<path d="M45 11v10M36 13l2 8M54 13l-2 8" stroke="${dark}" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="45" cy="45" rx="14" ry="10" fill="${belly}"/>
+<circle cx="33" cy="33" r="4.5" fill="#1d2233"/><circle cx="57" cy="33" r="4.5" fill="#1d2233"/><circle cx="34.5" cy="31.5" r="1.5" fill="#fff"/><circle cx="58.5" cy="31.5" r="1.5" fill="#fff"/>
+<path d="M42 40h6l-3 4Z" fill="#e8677f"/><path d="M45 44q-3 5-7 2M45 44q3 5 7 2M26 42l-15-3M26 47l-14 3M64 42l15-3M64 47l14 3" stroke="#3a3348" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+<path d="M23 54q22 14 44 0l2 8q-24 14-48 0Z" fill="${scarf}"/><rect x="55" y="62" width="10" height="17" rx="3" fill="${scarf}"/>
+</g></svg>`}
+
+// x: 0..1 across the stage, y: 0..1 within the snowy ground
+const PAD={x:.5,y:.12};
+const cats=[['#f29a3f','#c96f1e','#fff1dc','#2f8f6b'],['#8d97ad','#616b82','#eef2fa','#d9465a']].map((c,i)=>{
+  const el=document.createElement('button');el.type='button';el.className='cat';el.dataset.cat=i;
+  el.innerHTML='<span class="tag"></span>'+catSVG(...c);stage.insertBefore(el,cv);
+  const p=saved?.pos?.[i]||{x:i?.66:.22,y:.55};
+  return {el,x:p.x,y:p.y,tx:p.x,ty:p.y,near:false};
+});
+let sel=saved?.sel??0;
+
+const names=()=>[0,1].map(i=>$('n'+i).value);
+let bag=saved?.bag??0;
+const state=()=>({bag,names:names(),sel,pos:cats.map(c=>({x:c.x,y:c.y}))});
+function save(){try{localStorage.setItem('snowcats',JSON.stringify(state()))}catch(e){}}
+window.claude?.hot?.snapshot?.(state);
+function label(){cats.forEach((c,i)=>{const n=$('n'+i).value.trim()||(i?'แมวเทา':'แมวส้ม');c.el.querySelector('.tag').textContent=n;c.el.setAttribute('aria-label','เลือก '+n)})}
+function select(i){if(i!==sel)closeGame();sel=i;cats.forEach((c,j)=>{c.el.classList.toggle('on',i===j);$('p'+j).classList.toggle('on',i===j);const b=$('p'+j).querySelector('button');b.textContent=i===j?'✓ กำลังเล่น':'เลือกตัวนี้';b.setAttribute('aria-pressed',i===j)});save()}
+[0,1].forEach(i=>{if(saved?.names)$('n'+i).value=saved.names[i];$('n'+i).addEventListener('input',()=>{label();save()})});
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function place(el,x,y){const H=stage.clientHeight;el.style.left=x*stage.clientWidth+'px';el.style.top=H*(.62+y*.35)+'px'}
+
+document.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();select(+b.dataset.cat)}));
+stage.addEventListener('click',e=>{
+  const r=stage.getBoundingClientRect(),c=cats[sel];
+  if(game||e.target.closest('#game'))return;
+  goFish=false;
+  c.tx=clamp((e.clientX-r.left)/r.width,.07,.93);
+  c.ty=clamp(((e.clientY-r.top)/r.height-.62)/.35,0,1);
+});
+
+const held=new Set();
+const KEYS={ArrowUp:'0,-1',ArrowDown:'0,1',ArrowLeft:'-1,0',ArrowRight:'1,0',KeyW:'0,-1',KeyS:'0,1',KeyA:'-1,0',KeyD:'1,0'};
+const typing=e=>e.target.tagName==='INPUT';
+addEventListener('keydown',e=>{
+  if(typing(e))return;
+  if(game){if(e.code==='Space'){e.preventDefault();if(!e.repeat)press()}else if(e.code==='Escape')closeGame();return}
+  if(KEYS[e.code])goFish=false;
+  if(KEYS[e.code]){held.add(KEYS[e.code]);e.preventDefault()}
+  else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)launch()}
+});
+addEventListener('keyup',e=>{if(e.code==='Space')holding=false;if(KEYS[e.code]){held.delete(KEYS[e.code]);save()}});
+addEventListener('blur',()=>{held.clear();holding=false});
+document.querySelectorAll('[data-d]').forEach(b=>{
+  const d=b.dataset.d;
+  b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);closeGame();goFish=false;held.add(d)});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>{held.delete(d);save()}));
+  b.addEventListener('click',e=>{if(e.detail===0){const[x,y]=d.split(',').map(Number),c=cats[sel];c.tx=clamp(c.x+x*.08,.07,.93);c.ty=clamp(c.y+y*.2,0,1)}});
+});
+
+// fireworks and snow
+let W=0,H=0,sparks=[],rockets=[],flakes=[];
+function resize(){const d=devicePixelRatio||1;W=stage.clientWidth;H=stage.clientHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+  flakes=Array.from({length:Math.round(W/7)},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.5,v:15+Math.random()*35,p:Math.random()*6}))}
+new ResizeObserver(resize).observe(stage);
+const SHAPES=['peony','ring','heart','star','flake','willow'];
+let nextShape=0;
+function launch(x){
+  if(rockets.length>5)return;
+  x=x??PAD.x*W;
+  const h=Math.random()*360;
+  rockets.push({x,y:H*(.62+PAD.y*.35)-50,tx:clamp(x+(Math.random()-.5)*W*.6,60,W-60),ty:H*(.18+Math.random()*.22),t:0,h,shape:SHAPES[nextShape++%SHAPES.length]});
+}
+function burst(r){
+  const R=Math.min(W*.22,H*.2,110);
+  const add=(dx,dy,h,extra)=>sparks.push({x:r.tx,y:r.ty,vx:dx*R*2,vy:dy*R*2,life:1,c:`hsl(${h} 100% 68%)`,g:18,fade:.55,...extra});
+  const N=72;
+  for(let i=0;i<N;i++){
+    const t=i/N*6.283;
+    if(r.shape==='heart')add(Math.sin(t)**3,-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/16,340);
+    else if(r.shape==='star'){const k=(i%(N/5))/(N/5),j=Math.floor(i/(N/5)),P=n=>{const a=-1.5708+n*2.5133;return[Math.cos(a),Math.sin(a)]},A=P(j),B=P(j+1);add(A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k,48)}
+    else if(r.shape==='flake'){const a=(i%6)*1.0472,d=(Math.floor(i/6)+1)/12;add(Math.cos(a)*d,Math.sin(a)*d,200);if(i%6<6&&d>.45&&d<.8)[-1,1].forEach(m=>add(Math.cos(a)*d+Math.cos(a+m)*.2,Math.sin(a)*d+Math.sin(a+m)*.2,190))}
+    else if(r.shape==='ring'){add(Math.cos(t),Math.sin(t),r.h);if(i%2)add(Math.cos(t)*.55,Math.sin(t)*.55,r.h+150)}
+    else{const d=Math.sqrt(Math.random()),w=r.shape==='willow';add(Math.cos(t)*d,Math.sin(t)*d,w?42:r.h+(d<.5?60:0),w?{g:55,fade:.4}:{})}
+  }
+}
+$('fire').addEventListener('click',()=>launch());
+pad.addEventListener('click',e=>{e.stopPropagation();launch()});
+
+// countdown: midnight on the viewer's own device clock
+const target=new Date(2027,0,1).getTime();
+let party=false,nextAuto=0;
+function tick(){
+  const left=Math.max(0,Math.ceil((target-Date.now())/1000)),two=n=>String(n).padStart(2,'0');
+  $('h').textContent=two(Math.floor(left/3600));$('m').textContent=two(Math.floor(left/60)%60);$('s').textContent=two(left%60);
+  const from=new Date(2026,0,1).getTime(),done=clamp((Date.now()-from)/(target-from),0,1);
+  $('bar').style.width=done*100+'%';$('pct').textContent=(Math.floor(done*10000)/100).toFixed(2)+'% ของปี 2026';
+  if(!left&&!party){party=true;$('banner').textContent='🎉 สวัสดีปีใหม่ 2027 🎉';$('lead').textContent='ถึงปีใหม่แล้ว!'}
+}
+const pond=$('pond'),P={x:.8,y:.72};
+let game=null,goFish=false,holding=false;
+const FISH=[['ปลาทองน้อย','🐠',.7],['ปลาแซลมอน','🐟',1.1],['ปลาหมึก','🦑',1.3],['ปลาปักเป้า','🐡',1.5],['ราชาปลาหิมะ','🐳',1.9],['รองเท้าบูทเก่า','🥾',.4]];
+const pondSize=()=>({w:clamp(W*.3,120,230),h:clamp(H*.14,56,80)});
+function walkToPond(){closeGame();const c=cats[sel],{w}=pondSize();goFish=true;c.tx=clamp(P.x-(w/2+14)/W,.07,.93);c.ty=P.y}
+function cast(){
+  holding=false;game={phase:'wait',t:1+Math.random()*2.5};
+  $('game').hidden=false;$('meters').hidden=true;
+  $('msg').textContent='🎣 เหวี่ยงเบ็ดแล้ว… รอปลากินเบ็ด';$('act').textContent='รอสักครู่…';$('bag').textContent='ตกได้แล้ว '+bag+' ตัว';
+}
+function closeGame(){game=null;holding=false;goFish=false;$('game').hidden=true}
+function end(text){game={phase:'done',t:0};holding=false;$('meters').hidden=true;$('msg').textContent=text;$('act').textContent='ตกอีกครั้ง';$('bag').textContent='ตกได้แล้ว '+bag+' ตัว'}
+function press(){
+  if(!game)return;holding=true;
+  if(game.phase==='done')cast();
+  else if(game.phase==='bite'){
+    const f=FISH[Math.floor(Math.random()*FISH.length)];
+    game={phase:'play',f,zone:0,v:0,fish:.3,goal:.6,next:0,p:.35,t:0};
+    $('meters').hidden=false;$('fish').textContent=f[1];$('msg').textContent='กดค้างให้แถบเขียวขึ้น ปล่อยให้ลง คุมให้ทับปลา';$('act').textContent='กดค้าง';
+  }
+}
+function fishing(dt){
+  const g=game;if(!g||g.phase==='done')return;
+  g.t-=dt;
+  if(g.phase==='wait'){if(g.t<=0){game={phase:'bite',t:1.4};$('msg').textContent='❗ ปลากินเบ็ด! กดเลย';$('act').textContent='ดึง!'}return}
+  if(g.phase==='bite'){if(g.t<=0)end('ช้าไปนิด ปลาหนีไปแล้ว');return}
+  const Z=.3;
+  g.v+=(holding?2.4:-1.9)*dt;g.v*=1-2*dt;g.zone+=g.v*dt;
+  if(g.zone<0){g.zone=0;g.v*=-.35}if(g.zone>1-Z){g.zone=1-Z;g.v=0}
+  g.next-=dt;if(g.next<=0){g.goal=Math.random();g.next=(.6+Math.random())/g.f[2]+.2}
+  g.fish+=clamp(g.goal-g.fish,-.35*g.f[2]*dt,.35*g.f[2]*dt);
+  const inside=g.fish>=g.zone-.04&&g.fish<=g.zone+Z+.04;
+  g.p=clamp(g.p+(inside?.25:-.14)*dt,0,1);
+  $('zone').style.bottom=g.zone*100+'%';$('fish').style.bottom=`calc(${g.fish} * (100% - 28px))`;
+  document.querySelector('#prog i').style.height=g.p*100+'%';
+  if(g.p>=1){const f=g.f;if(f[1]!=='🥾')bag++;end(`🎉 ${$('n'+sel).value.trim()||'แมว'} ตกได้ ${f[1]} ${f[0]}!`);save()}
+  else if(g.p<=0)end('ปลาหลุดไปแล้ว ลองใหม่นะ');
+}
+pond.addEventListener('click',e=>{e.stopPropagation();if(!game)walkToPond()});
+$('fishbtn').addEventListener('click',walkToPond);
+$('quit').addEventListener('click',e=>{e.stopPropagation();closeGame()});
+const act=$('act');
+act.addEventListener('pointerdown',e=>{act.setPointerCapture(e.pointerId);press()});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>act.addEventListener(t,()=>holding=false));
+act.addEventListener('click',e=>{e.stopPropagation();if(e.detail===0){press();holding=false}});
+$('game').addEventListener('contextmenu',e=>e.preventDefault());
+
+tick();setInterval(tick,250);
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  cats.forEach((c,i)=>{
+    let dx=0,dy=0;
+    if(i===sel&&held.size){
+      held.forEach(d=>{const[x,y]=d.split(',').map(Number);dx+=x;dy+=y});
+      c.x=clamp(c.x+dx*.28*dt,.07,.93);c.y=clamp(c.y+dy*.8*dt,0,1);c.tx=c.x;c.ty=c.y;
+    }else{
+      const px=(c.tx-c.x)*W,py=(c.ty-c.y)*H*.35,dist=Math.hypot(px,py);
+      if(dist>1){const k=Math.min(1,170*dt/dist);c.x+=(c.tx-c.x)*k;c.y+=(c.ty-c.y)*k;dx=px;dy=py;if(k===1)save()}
+    }
+    const ps=pondSize(),ry0=H*(.62+P.y*.35),ex=(c.x-P.x)*W/(ps.w/2+8),ey=(H*(.62+c.y*.35)-ry0)/(ps.h/2+6),d=Math.hypot(ex,ey);
+    if(d<.999){const k=d?1/d:0;c.x=d?P.x+(c.x-P.x)*k:P.x-(ps.w/2+8)/W;c.y=d?clamp((ry0+(H*(.62+c.y*.35)-ry0)*k-H*.62)/(H*.35),0,1):P.y;if(!held.size){c.tx=c.x;c.ty=c.y}}
+    if(i===sel&&goFish&&Math.hypot((c.tx-c.x)*W,(c.ty-c.y)*H*.35)<=1.5){goFish=false;cast()}
+    c.el.classList.toggle('walk',!!(dx||dy));
+    if(dx)c.el.querySelector('svg').style.transform=dx>0?'scaleX(-1)':'';
+    if(i===sel&&game)c.el.querySelector('svg').style.transform='scaleX(-1)';
+    place(c.el,c.x,c.y);c.el.style.zIndex=10+Math.round(c.y*100);
+    const near=Math.abs(c.x-PAD.x)*W<55&&Math.abs(c.y-PAD.y)*H*.35<34;
+    if(near&&!c.near)launch();
+    c.near=near;
+  });
+  place(pad,PAD.x,PAD.y);
+  const ps=pondSize();place(pond,P.x,P.y);pond.style.width=ps.w+'px';pond.style.height=ps.h+'px';
+  fishing(dt);pad.style.zIndex=10+Math.round(PAD.y*100);
+  if(party&&now>nextAuto){launch(Math.random()*W);nextAuto=now+600}
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#fff';
+  flakes.forEach(f=>{if(!still){f.y+=f.v*dt;f.x+=Math.sin(now/900+f.p)*12*dt;if(f.y>H){f.y=-4;f.x=Math.random()*W}}ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.fill()});
+  ctx.globalAlpha=1;
+  if(game&&game.phase!=='done'){
+    const c=cats[sel],x=c.x*W,y=H*(.62+c.y*.35),bx=P.x*W-pondSize().w*.15,by=H*(.62+P.y*.35)+(game.phase==='bite'?5+Math.sin(now/40)*4:Math.sin(now/300)*2);
+    ctx.strokeStyle='#6b4423';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+18,y-25);ctx.lineTo(x+48,y-70);ctx.stroke();
+    ctx.strokeStyle='#333';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+48,y-70);ctx.lineTo(bx,by);ctx.stroke();
+    ctx.fillStyle='#e2394d';ctx.beginPath();ctx.arc(bx,by,5,0,7);ctx.fill();
+  }
+  ctx.lineCap='round';
+  const dot=(x,y,r,c,a)=>{ctx.fillStyle=c;ctx.globalAlpha=a*.22;ctx.beginPath();ctx.arc(x,y,r*3,0,7);ctx.fill();ctx.globalAlpha=a;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()};
+  rockets=rockets.filter(r=>{r.t+=dt/.8;const at=t=>{const k=clamp(t,0,1);return[r.x+(r.tx-r.x)*k,r.y+(r.ty-r.y)*(1-(1-k)**2)]};
+    for(let i=6;i>=0;i--){const[x,y]=at(r.t-i*.035);dot(x,y,3.2-i*.35,'#ffe29a',1-i*.13)}
+    if(r.t<1)return true;burst(r);return false});
+  const drag=Math.exp(-2*dt);
+  sparks=sparks.filter(p=>{p.life-=dt*p.fade;if(p.life<=0)return false;p.vx*=drag;p.vy=p.vy*drag+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    const a=Math.min(1,p.life*1.8)*(p.life<.35&&Math.random()<.3?.3:1);
+    ctx.strokeStyle=p.c;ctx.lineWidth=2;ctx.globalAlpha=a*.5;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.12,p.y-p.vy*.12);ctx.stroke();
+    dot(p.x,p.y,2.2,p.c,a);return true});
+  ctx.globalAlpha=1;
+  requestAnimationFrame(frame);
+}
+label();select(sel);resize();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
