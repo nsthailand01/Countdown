@@ -66,6 +66,8 @@ h1{font-size:clamp(1.3rem,5vw,2rem)}
 .cat.on .tag{background:var(--gold);color:#3a2a00;font-weight:700}
 .cat .ring{opacity:0}
 .cat.on .ring{opacity:1}
+.cat.other{pointer-events:none}
+.cat[hidden]{display:none}
 .cat .tail{transform-origin:72px 62px;animation:tail 1.8s ease-in-out infinite alternate}
 .cat.walk .body{animation:bob .3s ease-in-out infinite alternate}
 .cat.walk .a{animation:step .3s infinite alternate}
@@ -89,6 +91,7 @@ h1{font-size:clamp(1.3rem,5vw,2rem)}
 #act{width:100%;min-height:56px;background:#2f8f6b;border-color:#fff;font-weight:700;font-size:1.1rem;touch-action:none}
 #quit{font-size:.85rem;padding:2px 14px}
 </style>
+<p id="online" class="hint" role="status">เล่นคนเดียว</p>
 <div id="stage" aria-label="ลานหิมะ แตะเพื่อให้แมวเดินไป">
   <svg id="moon" viewBox="0 0 100 100" role="img" aria-label="พระจันทร์"><circle cx="50" cy="50" r="46" fill="#fff3c4"/><g fill="#f0dc98"><circle cx="30" cy="30" r="10"/><circle cx="70" cy="68" r="13"/><circle cx="68" cy="26" r="6"/><circle cx="28" cy="70" r="5"/></g><path d="M33 50q5-6 10 0M57 50q5-6 10 0M42 62q8 8 16 0" fill="none" stroke="#a8873a" stroke-width="3" stroke-linecap="round"/></svg>
   <div id="load">Load to 2027<div class="bar"><i id="bar"></i></div><small id="pct"></small></div>
@@ -137,6 +140,7 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let saved=window.claude?.hot?.data;
 if(!saved?.names){try{saved=JSON.parse(localStorage.getItem('snowcats'))}catch(e){saved=null}}
 
+const COLORS=[['#f29a3f','#c96f1e','#fff1dc','#2f8f6b'],['#8d97ad','#616b82','#eef2fa','#d9465a']];
 function catSVG(main,dark,belly,scarf){return `<svg viewBox="0 0 100 92" aria-hidden="true">
 <ellipse class="ring" cx="50" cy="86" rx="40" ry="8" fill="#ffd166"/>
 <ellipse cx="50" cy="86" rx="28" ry="4" fill="#5b7bb055"/>
@@ -156,7 +160,7 @@ function catSVG(main,dark,belly,scarf){return `<svg viewBox="0 0 100 92" aria-hi
 
 // x: 0..1 across the stage, y: 0..1 within the snowy ground
 const PAD={x:.5,y:.12};
-const cats=[['#f29a3f','#c96f1e','#fff1dc','#2f8f6b'],['#8d97ad','#616b82','#eef2fa','#d9465a']].map((c,i)=>{
+const cats=COLORS.map((c,i)=>{
   const el=document.createElement('button');el.type='button';el.className='cat';el.dataset.cat=i;
   el.innerHTML='<span class="tag"></span>'+catSVG(...c);stage.insertBefore(el,cv);
   const p=saved?.pos?.[i]||{x:i?.66:.22,y:.55};
@@ -211,11 +215,13 @@ function resize(){const d=devicePixelRatio||1;W=stage.clientWidth;H=stage.client
 new ResizeObserver(resize).observe(stage);
 const SHAPES=['peony','ring','heart','star','flake','willow'];
 let nextShape=0;
-function launch(x){
+function launch(x,quiet){
   if(rockets.length>5)return;
   x=x??PAD.x*W;
   const h=Math.random()*360;
-  rockets.push({x,y:H*(.62+PAD.y*.35)-50,tx:clamp(x+(Math.random()-.5)*W*.6,60,W-60),ty:H*(.18+Math.random()*.22),t:0,h,shape:SHAPES[nextShape++%SHAPES.length]});
+  const r={x,y:H*(.62+PAD.y*.35)-50,tx:clamp(x+(Math.random()-.5)*W*.6,60,W-60),ty:H*(.18+Math.random()*.22),t:0,h,shape:SHAPES[nextShape++%SHAPES.length]};
+  rockets.push(r);
+  if(!quiet)myShot={n:Date.now(),x:r.x/W,tx:r.tx/W,ty:r.ty/H,h:Math.round(h),s:SHAPES.indexOf(r.shape)};
 }
 function burst(r){
   const R=Math.min(W*.22,H*.2,110);
@@ -278,7 +284,7 @@ function fishing(dt){
   g.p=clamp(g.p+(inside?.25:-.14)*dt,0,1);
   $('zone').style.bottom=g.zone*100+'%';$('fish').style.bottom=`calc(${g.fish} * (100% - 28px))`;
   document.querySelector('#prog i').style.height=g.p*100+'%';
-  if(g.p>=1){const f=g.f;if(f[1]!=='🥾')bag++;end(`🎉 ${$('n'+sel).value.trim()||'แมว'} ตกได้ ${f[1]} ${f[0]}!`);save()}
+  if(g.p>=1){const f=g.f;myCatch={n:Date.now(),f:FISH.indexOf(f)};if(f[1]!=='🥾')bag++;end(`🎉 ${$('n'+sel).value.trim()||'แมว'} ตกได้ ${f[1]} ${f[0]}!`);save()}
   else if(g.p<=0)end('ปลาหลุดไปแล้ว ลองใหม่นะ');
 }
 pond.addEventListener('click',e=>{e.stopPropagation();if(!game)walkToPond()});
@@ -289,6 +295,65 @@ act.addEventListener('pointerdown',e=>{act.setPointerCapture(e.pointerId);press(
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>act.addEventListener(t,()=>holding=false));
 act.addEventListener('click',e=>{e.stopPropagation();if(e.detail===0){press();holding=false}});
 $('game').addEventListener('contextmenu',e=>e.preventDefault());
+
+// playing together: each viewer shares their own cat through the room's presence
+let room=null,myShot=null,myCatch=null,sent='',sentAt=0;
+const others=new Map();
+const num=(v,a,b)=>clamp(Number.isFinite(v)?v:a,a,b);
+function share(now){
+  if(!room||now-sentAt<80)return;
+  const c=cats[sel],r=v=>Math.round(v*1000)/1000;
+  const me={cat:sel,name:$('n'+sel).value.trim().slice(0,14),x:r(c.x),y:r(c.y),fish:!!game&&game.phase!=='done',shot:myShot,got:myCatch};
+  const j=JSON.stringify(me);if(j===sent)return;
+  sent=j;sentAt=now;room.presence(me).catch(()=>{sent=''});
+}
+function drop(id){const o=others.get(id);if(o){o.el.remove();others.delete(id)}}
+function update(peers){
+  const seen=new Set();
+  for(const p of peers){
+    const d=p.presence;
+    if(p.sameTab||p.kind!=='viewer'||!d||!Number.isFinite(d.x))continue;
+    seen.add(p.peer);
+    const cat=d.cat===1?1:0;
+    let o=others.get(p.peer);
+    if(o&&o.cat!==cat){o.el.remove();o.el=null}
+    if(!o){o={x:num(d.x,0,1),y:num(d.y,0,1),shot:d.shot?.n,got:d.got?.n,until:0};others.set(p.peer,o)}
+    if(!o.el){o.cat=cat;o.el=document.createElement('div');o.el.className='cat other';o.el.innerHTML='<span class="tag"></span>'+catSVG(...COLORS[cat]);stage.insertBefore(o.el,cv)}
+    o.tx=num(d.x,0,1);o.ty=num(d.y,0,1);o.fish=d.fish===true;
+    o.name=String(d.name||'เพื่อน').slice(0,14);
+    const k=d.shot;
+    if(k&&k.n!==o.shot){o.shot=k.n;if(rockets.length<12)rockets.push({x:num(k.x,0,1)*W,y:H*(.62+PAD.y*.35)-50,tx:num(k.tx,0,1)*W,ty:num(k.ty,.1,.5)*H,t:0,h:num(k.h,0,360),shape:SHAPES[num(k.s,0,5)|0]})}
+    if(d.got&&d.got.n!==o.got){o.got=d.got.n;const f=FISH[d.got.f];if(f){o.catch=f[1]+' '+f[0];o.until=performance.now()+4000}}
+  }
+  [...others.keys()].forEach(id=>{if(!seen.has(id))drop(id)});
+  $('online').textContent=others.size?`🟢 เล่นด้วยกัน ${others.size+1} คน`:'🟢 ออนไลน์แล้ว รอเพื่อนเข้ามา…';
+}
+function drawOthers(now,dt){
+  const solo=!others.size;
+  cats.forEach((c,i)=>c.el.hidden=!solo&&i!==sel);
+  others.forEach(o=>{
+    const k=Math.min(1,dt*12),dx=(o.tx-o.x)*W,dy=(o.ty-o.y)*H*.35,moving=Math.hypot(dx,dy)>2;
+    o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;
+    o.el.classList.toggle('walk',moving);
+    if(o.fish)o.el.querySelector('svg').style.transform='scaleX(-1)';else if(moving&&Math.abs(dx)>1)o.el.querySelector('svg').style.transform=dx>0?'scaleX(-1)':'';
+    const t=o.name+(now<o.until?' ตกได้ '+o.catch:o.fish?' 🎣':''),tag=o.el.querySelector('.tag');
+    if(tag.textContent!==t)tag.textContent=t;
+    place(o.el,o.x,o.y);o.el.style.zIndex=10+Math.round(o.y*100);
+  });
+}
+function rod(x,y,bob){
+  const bx=P.x*W-pondSize().w*.15,by=H*(.62+P.y*.35)+bob;
+  ctx.strokeStyle='#6b4423';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+18,y-25);ctx.lineTo(x+48,y-70);ctx.stroke();
+  ctx.strokeStyle='#333';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+48,y-70);ctx.lineTo(bx,by);ctx.stroke();
+  ctx.fillStyle='#e2394d';ctx.beginPath();ctx.arc(bx,by,5,0,7);ctx.fill();
+}
+(async()=>{
+  try{room=await window.claude?.use?.('room')}catch(e){}
+  const off=()=>{room=null;[...others.keys()].forEach(drop);cats.forEach(c=>c.el.hidden=false);$('online').textContent='เล่นคนเดียว (ยังเชื่อมต่อกับเพื่อนไม่ได้)'};
+  if(!room)return off();
+  $('online').textContent='🟢 ออนไลน์แล้ว รอเพื่อนเข้ามา…';
+  room.onPeers(ch=>update(ch.peers),off);
+})();
 
 tick();setInterval(tick,250);
 
@@ -318,17 +383,15 @@ function frame(now){
   place(pad,PAD.x,PAD.y);
   const ps=pondSize();place(pond,P.x,P.y);pond.style.width=ps.w+'px';pond.style.height=ps.h+'px';
   fishing(dt);pad.style.zIndex=10+Math.round(PAD.y*100);
-  if(party&&now>nextAuto){launch(Math.random()*W);nextAuto=now+600}
+  if(party&&now>nextAuto){launch(Math.random()*W,true);nextAuto=now+600}
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle='#fff';
   flakes.forEach(f=>{if(!still){f.y+=f.v*dt;f.x+=Math.sin(now/900+f.p)*12*dt;if(f.y>H){f.y=-4;f.x=Math.random()*W}}ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.fill()});
   ctx.globalAlpha=1;
-  if(game&&game.phase!=='done'){
-    const c=cats[sel],x=c.x*W,y=H*(.62+c.y*.35),bx=P.x*W-pondSize().w*.15,by=H*(.62+P.y*.35)+(game.phase==='bite'?5+Math.sin(now/40)*4:Math.sin(now/300)*2);
-    ctx.strokeStyle='#6b4423';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+18,y-25);ctx.lineTo(x+48,y-70);ctx.stroke();
-    ctx.strokeStyle='#333';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+48,y-70);ctx.lineTo(bx,by);ctx.stroke();
-    ctx.fillStyle='#e2394d';ctx.beginPath();ctx.arc(bx,by,5,0,7);ctx.fill();
-  }
+  drawOthers(now,dt);share(now);
+  const sway=Math.sin(now/300)*2;
+  if(game&&game.phase!=='done')rod(cats[sel].x*W,H*(.62+cats[sel].y*.35),game.phase==='bite'?5+Math.sin(now/40)*4:sway);
+  others.forEach(o=>{if(o.fish)rod(o.x*W,H*(.62+o.y*.35),sway)});
   ctx.lineCap='round';
   const dot=(x,y,r,c,a)=>{ctx.fillStyle=c;ctx.globalAlpha=a*.22;ctx.beginPath();ctx.arc(x,y,r*3,0,7);ctx.fill();ctx.globalAlpha=a;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()};
   rockets=rockets.filter(r=>{r.t+=dt/.8;const at=t=>{const k=clamp(t,0,1);return[r.x+(r.tx-r.x)*k,r.y+(r.ty-r.y)*(1-(1-k)**2)]};
